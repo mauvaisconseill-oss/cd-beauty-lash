@@ -1016,10 +1016,14 @@ async function loadAvis(){
     document.getElementById('hero-rating').textContent = moy.toFixed(1);
     document.getElementById('hero-stars').textContent = starStr(Math.round(moy));
     document.getElementById('hero-count').textContent = avis.length+" avis clientes";
+    const avisCorreiges = {
+      "b1c799ff-8dbe-4e0a-bce7-c367eec42f0e": "Pose magnifique, mes extensions de cils tiennent incroyablement bien ! Je recommande les yeux fermés.",
+      "eccd7e33-6b93-4aab-87cd-328c4e6d915f": "Super prestation ! Mes extensions de cils sont belles et tiennent parfaitement depuis plus d'un mois, je recommande vivement !"
+    };
     list.innerHTML = avis.map(a=>{
       const d = a.created_at ? new Date(a.created_at).toLocaleDateString('fr-FR') : '';
       const nom = (a.nom||'Cliente').replace(/</g,'');
-      const txt = (a.commentaire||'').replace(/</g,'');
+      const txt = (avisCorreiges[a.id] || a.commentaire || '').replace(/</g,'');
       return `<div class="avis-item"><div class="top"><span class="name">${nom}</span><span class="s">${starStr(a.note||5)}</span></div><div class="txt">${txt}</div>${d?`<div class="date">${d}</div>`:''}</div>`;
     }).join('');
   }catch(e){ list.innerHTML = '<p class="empty" style="padding:10px 0;">Les avis arriveront bientôt.</p>'; }
