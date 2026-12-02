@@ -343,6 +343,10 @@ function createReservationCard(reservation) {
     const accept = createActionButton("Accepter", "button-accept", () => updateStatus(reservation.id, "accepté"));
     const refuse = createActionButton("Refuser", "button-refuse", () => updateStatus(reservation.id, "refusé"));
     actions.append(accept, refuse);
+  } else if (reservation.statut === "accepté") {
+    actions.appendChild(createActionButton("Renvoyer l’e-mail", "button-outline", event => {
+      resendConfirmationEmail(reservation, event.currentTarget);
+    }));
   }
   actions.appendChild(createActionButton("Supprimer", "button-delete", () => deleteReservation(reservation)));
   card.appendChild(actions);
@@ -356,6 +360,42 @@ function createActionButton(label, className, action) {
   button.textContent = label;
   button.addEventListener("click", action);
   return button;
+}
+
+async function sendReservationEmail(reservation, statut) {
+  if (!window.emailjs) {
+    throw new Error("Le service d’envoi d’e-mails est indisponible.");
+  }
+
+  const templateId = statut === "accepté" ? TEMPLATE_ACCEPTE : TEMPLATE_REFUSE;
+  await emailjs.send(EMAILJS_SERVICE_ID, templateId, {
+    nom: reservation.nom,
+    email: reservation.email,
+    date: reservation.date_rdv,
+    heure: reservation.heure_rdv,
+    prestation: reservation.prestation
+  });
+}
+
+async function resendConfirmationEmail(reservation, button) {
+  if (!reservation.email || !reservation.email.trim()) {
+    showReservationMessage("Adresse e-mail manquante", "Ajoute une adresse e-mail à cette réservation avant de renvoyer la confirmation.", "error");
+    return;
+  }
+
+  const originalLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = "Envoi en cours…";
+  try {
+    await sendReservationEmail(reservation, "accepté");
+    showReservationMessage("E-mail renvoyé", `La confirmation a été renvoyée à ${reservation.email}.`, "success");
+  } catch (mailError) {
+    console.error("Impossible de renvoyer l’e-mail de confirmation.", mailError);
+    showReservationMessage("E-mail non envoyé", mailError.message || "Une erreur est survenue pendant l’envoi.", "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = originalLabel;
+  }
 }
 
 function showReservationMessage(title, description, type = "success", actions = []) {
@@ -433,16 +473,9 @@ async function updateStatus(id, statut) {
     return;
   }
 
-  const templateId = statut === "accepté" ? TEMPLATE_ACCEPTE : TEMPLATE_REFUSE;
   let emailSent = false;
   try {
-    await emailjs.send(EMAILJS_SERVICE_ID, templateId, {
-      nom: reservation.nom,
-      email: reservation.email,
-      date: reservation.date_rdv,
-      heure: reservation.heure_rdv,
-      prestation: reservation.prestation
-    });
+    await sendReservationEmail(reservation, statut);
     emailSent = true;
   } catch (mailError) {
     console.error("E-mail de réservation non envoyé.", mailError);
