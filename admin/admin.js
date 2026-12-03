@@ -1,5 +1,6 @@
 const SUPABASE_URL = "https://zvkoxndvhdjptezakois.supabase.co";
 const SUPABASE_KEY = "sb_publishable_tZoYEdjAYEeBOZyvmik0Xg_V78mHnPy";
+const EMAIL_FUNCTION_SLUG = "dynamic-service";
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const loginPage = document.getElementById("login-page");
@@ -356,7 +357,7 @@ function createActionButton(label, className, action) {
 }
 
 async function sendReservationEmail(reservation, statut) {
-  const { error } = await supabaseClient.functions.invoke("send-reservation-email", {
+  const { error } = await supabaseClient.functions.invoke(EMAIL_FUNCTION_SLUG, {
     body: { reservationId: reservation.id, statut }
   });
   if (error) {

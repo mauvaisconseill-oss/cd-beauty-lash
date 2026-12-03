@@ -135,17 +135,18 @@ n'est pas nécessaire : l'envoi se fait directement avec Resend.
    une adresse Gmail comme expéditeur : Resend doit autoriser le domaine d'envoi.
 3. Dans Resend → **API Keys**, crée une clé qui autorise l'envoi d'e-mails et copie-la.
    Garde-la privée : ne la colle jamais dans `index.html` ou `admin.js`.
-4. Dans Supabase → **Edge Functions**, crée une fonction nommée
-   `send-reservation-email`, colle le contenu de
-   `supabase/functions/send-reservation-email/index.ts`, puis déploie-la. Laisse la
-   vérification JWT activée.
+4. Dans Supabase → **Edge Functions**, ouvre la fonction dont le slug d'URL est
+   `dynamic-service` (son nom affiché peut être `send-reservation-email`). Colle le
+   contenu de `supabase/functions/send-reservation-email/index.ts`, puis déploie-la.
+   Dans **Settings**, désactive **Verify JWT** et enregistre : le code vérifie lui-même
+   la session admin, et le navigateur doit pouvoir envoyer la requête CORS `OPTIONS`.
 5. Dans les secrets d'Edge Functions du projet Supabase, ajoute ces deux secrets :
    - `RESEND_API_KEY` : la clé copiée dans Resend.
    - `EMAIL_FROM` : l'expéditeur avec le domaine vérifié, par exemple
      `CD Beauty Lash <rendezvous@cdbeautylash.com>`.
 6. Dans l'espace admin, accepte une réservation test, puis essaie **Renvoyer l’e-mail**.
-   Si l'envoi échoue, vérifie que le domaine est vérifié et que les deux secrets sont
-   enregistrés dans le même projet Supabase que le site.
+   Si l'envoi échoue, vérifie le domaine, les deux secrets et le slug de la fonction dans
+   le même projet Supabase que le site.
 
 L'ancienne intégration EmailJS n'est plus utilisée par le site. Tu peux conserver ton
 compte EmailJS pendant les tests, puis le supprimer si tu n'en as plus besoin.
