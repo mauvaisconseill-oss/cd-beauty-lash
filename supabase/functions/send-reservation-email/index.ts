@@ -107,18 +107,37 @@ Deno.serve(async request => {
   const subject = accepted
     ? "Ton rendez-vous est confirmé — CD Beauty Lash"
     : "Mise à jour de ta demande — CD Beauty Lash";
-  const safeName = escapeHtml(nom.trim());
-  const safeService = escapeHtml(prestation);
-  const safeDate = escapeHtml(date_rdv);
-  const safeTime = escapeHtml(heure_rdv);
-  const textMessage = accepted
-    ? `Bonne nouvelle ${nom.trim()} ! Ton rendez-vous pour ${prestation}, le ${date_rdv} à ${heure_rdv}, est confirmé.`
-    : `Bonjour ${nom.trim()}, ta demande de rendez-vous pour ${prestation}, le ${date_rdv} à ${heure_rdv}, n’a malheureusement pas pu être acceptée. Contacte CD Beauty Lash pour choisir un autre créneau.`;
-  const htmlMessage = accepted
-    ? `Bonne nouvelle ${safeName} ! Ton rendez-vous pour ${safeService}, le ${safeDate} à ${safeTime}, est confirmé.`
-    : `Bonjour ${safeName}, ta demande de rendez-vous pour ${safeService}, le ${safeDate} à ${safeTime}, n’a malheureusement pas pu être acceptée. Contacte CD Beauty Lash pour choisir un autre créneau.`;
-  const text = `${textMessage}\n\nCD Beauty Lash`;
-  const html = `<div style="font-family:Arial,sans-serif;line-height:1.6;color:#29252a"><h1 style="color:#80552f">CD Beauty Lash</h1><p>${htmlMessage}</p><p>À bientôt !</p></div>`;
+  const htmlTemplate = accepted
+    ? `<div style="font-family: system-ui, sans-serif, Arial; font-size: 16px;">
+<p>Bonjour {{nom}},</p>
+<p>✨ Nous avons le plaisir de vous confirmer votre rendez-vous chez <strong>CD Beauty Lash</strong>.</p>
+<p>📅 <strong>Date :</strong> {{date}}<br>⏰ <strong>Heure :</strong> {{heure}}</p>
+<p>📍 <strong>Adresse du rendez-vous :</strong><br>5 Square Georges Bizet, Rosny-sous-Bois 93110</p>
+<p>7ᵉ étage niveau 0, porte 703</p>
+<p>Merci de venir démaquillée, avec les cils propres et sans maquillage, afin de garantir un meilleur résultat. Le solde de la prestation sera à régler en espèces après la séance.</p>
+<p><em>Merci de vous présenter seule à votre rendez-vous. Merci de votre compréhension.</em></p>
+<p>📱 @cdbeautylash<br><a href="https://instagram.com/cdbeautylash">https://instagram.com/cdbeautylash</a></p>
+<p>Nous avons hâte de vous accueillir 💕</p>
+<p>À très bientôt,</p>
+<p><strong>CD Beauty Lash</strong></p>
+</div>`
+    : `<div style="font-family: system-ui, sans-serif, Arial; font-size: 16px;"><br>
+<p>Bonjour {{nom}},</p>
+<p>Nous vous remercions pour votre demande de rendez-vous chez CD Beauty Lash.</p>
+<p>Malheureusement, nous ne sommes pas en mesure de confirmer votre réservation pour le moment.</p>
+<p>Nous vous invitons à sélectionner un autre créneau disponible directement sur notre site.</p>
+<p>Pour toute question, vous pouvez nous contacter sur Instagram :<br>@cdbeautylash</p>
+<p>Nous vous remercions de votre compréhension et espérons vous accueillir prochainement.</p>
+<p>À bientôt,</p>
+<p>CD Beauty Lash 💕</p>
+</div>`;
+  const html = htmlTemplate
+    .replaceAll("{{nom}}", escapeHtml(nom.trim()))
+    .replaceAll("{{date}}", escapeHtml(date_rdv))
+    .replaceAll("{{heure}}", escapeHtml(heure_rdv));
+  const text = accepted
+    ? `Bonjour ${nom.trim()},\n\nNous avons le plaisir de vous confirmer votre rendez-vous chez CD Beauty Lash.\nDate : ${date_rdv}\nHeure : ${heure_rdv}\n\nAdresse : 5 Square Georges Bizet, Rosny-sous-Bois 93110\n7e étage, niveau 0, porte 703\n\nMerci de venir démaquillée, avec les cils propres et sans maquillage. Le solde est à régler en espèces après la séance. Merci de vous présenter seule.\n\nInstagram : https://instagram.com/cdbeautylash\n\nNous avons hâte de vous accueillir !\nCD Beauty Lash`
+    : `Bonjour ${nom.trim()},\n\nNous vous remercions pour votre demande de rendez-vous chez CD Beauty Lash.\n\nMalheureusement, nous ne sommes pas en mesure de confirmer votre réservation pour le moment. Nous vous invitons à sélectionner un autre créneau disponible directement sur notre site.\n\nPour toute question, contactez-nous sur Instagram : @cdbeautylash\n\nNous vous remercions de votre compréhension et espérons vous accueillir prochainement.\n\nÀ bientôt,\nCD Beauty Lash`;
 
   const resendResponse = await fetch("https://api.resend.com/emails", {
     method: "POST",
