@@ -122,6 +122,36 @@ planning déjà personnalisé reste inchangé.
 
 ---
 
+## Étape 6 — Configurer les e-mails avec Resend
+
+Les demandes sont enregistrées dans Supabase. L'e-mail de confirmation ou de refus est
+envoyé quand tu changes le statut dans l'espace admin. L'onglet **Automations** de Resend
+n'est pas nécessaire : l'envoi se fait directement avec Resend.
+
+1. Dans Resend, ouvre **Domains → Add Domain** et ajoute un domaine que tu possèdes,
+   par exemple `cdbeautylash.com` si tu en contrôles bien les réglages DNS.
+2. Resend affiche des lignes DNS à ajouter chez le fournisseur de ton domaine. Copie-les
+   exactement, puis attends que Resend indique que le domaine est vérifié. N'utilise pas
+   une adresse Gmail comme expéditeur : Resend doit autoriser le domaine d'envoi.
+3. Dans Resend → **API Keys**, crée une clé qui autorise l'envoi d'e-mails et copie-la.
+   Garde-la privée : ne la colle jamais dans `index.html` ou `admin.js`.
+4. Dans Supabase → **Edge Functions**, crée une fonction nommée
+   `send-reservation-email`, colle le contenu de
+   `supabase/functions/send-reservation-email/index.ts`, puis déploie-la. Laisse la
+   vérification JWT activée.
+5. Dans les secrets d'Edge Functions du projet Supabase, ajoute ces deux secrets :
+   - `RESEND_API_KEY` : la clé copiée dans Resend.
+   - `EMAIL_FROM` : l'expéditeur avec le domaine vérifié, par exemple
+     `CD Beauty Lash <rendezvous@cdbeautylash.com>`.
+6. Dans l'espace admin, accepte une réservation test, puis essaie **Renvoyer l’e-mail**.
+   Si l'envoi échoue, vérifie que le domaine est vérifié et que les deux secrets sont
+   enregistrés dans le même projet Supabase que le site.
+
+L'ancienne intégration EmailJS n'est plus utilisée par le site. Tu peux conserver ton
+compte EmailJS pendant les tests, puis le supprimer si tu n'en as plus besoin.
+
+---
+
 ## ✏️ Personnaliser (facultatif)
 
 Dans `index.html`, cherche le mot **MODIFIER** :

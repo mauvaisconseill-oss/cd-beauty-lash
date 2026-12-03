@@ -1,13 +1,6 @@
 const SUPABASE_URL = "https://zvkoxndvhdjptezakois.supabase.co";
 const SUPABASE_KEY = "sb_publishable_tZoYEdjAYEeBOZyvmik0Xg_V78mHnPy";
 
-const EMAILJS_SERVICE_ID = "service_sgn89hp";
-const EMAILJS_PUBLIC_KEY = "Kcxv7wtbxTpXp9d-x";
-const TEMPLATE_ACCEPTE = "template_1j40f1g";
-const TEMPLATE_REFUSE = "template_mdf6n4b";
-
-if (window.emailjs) emailjs.init(EMAILJS_PUBLIC_KEY);
-
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const loginPage = document.getElementById("login-page");
 const adminPage = document.getElementById("admin-page");
@@ -363,18 +356,19 @@ function createActionButton(label, className, action) {
 }
 
 async function sendReservationEmail(reservation, statut) {
-  if (!window.emailjs) {
-    throw new Error("Le service d’envoi d’e-mails est indisponible.");
-  }
-
-  const templateId = statut === "accepté" ? TEMPLATE_ACCEPTE : TEMPLATE_REFUSE;
-  await emailjs.send(EMAILJS_SERVICE_ID, templateId, {
-    nom: reservation.nom,
-    email: reservation.email,
-    date: reservation.date_rdv,
-    heure: reservation.heure_rdv,
-    prestation: reservation.prestation
+  const { error } = await supabaseClient.functions.invoke("send-reservation-email", {
+    body: { reservationId: reservation.id, statut }
   });
+  if (error) {
+    let message = error.message;
+    if (error.context instanceof Response) {
+      const responseBody = await error.context.clone().json().catch(() => null);
+      if (responseBody && typeof responseBody.error === "string") {
+        message = responseBody.error;
+      }
+    }
+    throw new Error(message || "Le service d’envoi d’e-mails est indisponible.");
+  }
 }
 
 async function resendConfirmationEmail(reservation, button) {
